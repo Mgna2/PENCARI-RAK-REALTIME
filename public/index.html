@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pencari Gudang — Netvision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/ocr.css">
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        /* ── Reset ── */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ── Tokens ── */
+        :root {
+            --white:        #ffffff;
+            --off-white:    #f9f9f8;
+            --surface:      #f4f4f3;
+            --line:         #e8e8e6;
+            --line-light:   #f0f0ee;
+            --text-primary: #18181a;
+            --text-muted:   #7a7a7c;
+            --text-faint:   #b0b0b2;
+            --accent:       #18181a;       /* deep charcoal – used sparingly */
+            --accent-light: #f0f0ee;
+            --font-serif:   'Playfair Display', Georgia, serif;
+            --font-sans:    'Inter', system-ui, sans-serif;
+        }
+
+        /* ── Base ── */
+        html { font-size: 16px; scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-sans);
+            font-weight: 300;
+            background: var(--white);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Top bar ── */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--white);
+            border-bottom: 0.5px solid var(--line);
+            padding: 0 48px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-family: var(--font-serif);
+            font-size: 15px;
+            letter-spacing: 0.01em;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .status-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--text-faint);
+            transition: background 0.3s;
+        }
+
+        .status-dot.active { background: #3c763d; }
+
+        /* ── Page layout ── */
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 80px 48px 120px;
+        }
+
+        /* ── Hero heading ── */
+        .hero {
+            margin-bottom: 64px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-serif);
+            font-size: 38px;
+            font-weight: 400;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 300;
+            max-width: 420px;
+        }
+
+        /* ── Search section ── */
+        .search-section {
+            margin-bottom: 48px;
+        }
+
+        .search-row {
+            display: flex;
+            align-items: stretch;
+            border: 0.5px solid var(--line);
+            background: var(--white);
+            transition: border-color 0.2s;
+        }
+
+        .search-row:focus-within {
+            border-color: var(--accent);
+        }
+
+        #itemCode {
+            flex: 1;
+            padding: 14px 18px;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-primary);
+            background: transparent;
+            border: none;
+            outline: none;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        #itemCode::placeholder {
+            color: var(--text-faint);
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 300;
+        }
+
+        #searchBtn {
+            padding: 0 24px;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+            background: transparent;
+            border: none;
+            border-left: 0.5px solid var(--line);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        #searchBtn:hover {
+            background: var(--off-white);
+        }
+
+        #searchBtn:disabled {
+            color: var(--text-faint);
+            cursor: not-allowed;
+            background: transparent;
+        }
+
+        /* ── Warehouse filter ── */
+        .filter-row {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+        }
+
+        .filter-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.15s;
+        }
+
+        .filter-label:hover { color: var(--text-primary); }
+
+        .filter-label input[type="checkbox"] {
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border: 0.5px solid var(--line);
+            background: var(--white);
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .filter-label input[type="checkbox"]:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .filter-label input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            left: 2.5px;
+            top: 0.5px;
+            width: 4px;
+            height: 7px;
+            border: 1px solid var(--white);
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
+        }
+
+        /* ── Results section ── */
+        #results { margin-top: 8px; }
+
+        /* Loading */
+        .state-loading {
+            padding: 48px 0;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .loader {
+            width: 16px;
+            height: 16px;
+            border: 0.5px solid var(--line);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Not found / empty */
+        .state-empty {
+            padding: 48px 0;
+            border-top: 0.5px solid var(--line-light);
+        }
+
+        .state-empty p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .state-empty small {
+            font-size: 12px;
+            color: var(--text-faint);
+        }
+
+        /* Results summary */
+        .results-meta {
+            font-size: 12px;
+            color: var(--text-faint);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 0.5px solid var(--line-light);
+        }
+
+        .results-meta strong {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Result card */
+        .result-card {
+            border-top: 0.5px solid var(--line-light);
+            padding: 24px 0;
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 0 32px;
+            align-items: start;
+            animation: fadein 0.3s ease both;
+        }
+
+        @keyframes fadein {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card:last-child {
+            border-bottom: 0.5px solid var(--line-light);
+        }
+
+        .card-left {
+            padding-top: 2px;
+        }
+
+        .card-warehouse {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: var(--text-faint);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .card-location {
+            font-family: var(--font-serif);
+            font-size: 22px;
+            font-weight: 400;
+            color: var(--text-primary);
+            line-height: 1.2;
+            letter-spacing: -0.01em;
+        }
+
+        .card-right { }
+
+        .card-name {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 400;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item { }
+
+        .meta-label {
+            font-size: 10px;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 2px;
+        }
+
+        .meta-value {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .meta-value.stock-value {
+            font-size: 18px;
+            color: var(--text-primary);
+            font-weight: 400;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Search history */
+        .history-section {
+            margin-top: 72px;
+            padding-top: 24px;
+            border-top: 0.5px solid var(--line-light);
+        }
+
+        .history-heading {
+            font-size: 11px;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 16px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 0.5px solid var(--line-light);
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .history-item:first-child {
+            border-top: 0.5px solid var(--line-light);
+        }
+
+        .history-item:hover { opacity: 0.6; }
+
+        .history-code {
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+        }
+
+        .history-meta {
+            font-size: 11px;
+            color: var(--text-faint);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            header { padding: 0 16px; }
+
+            main {
+                padding: 40px 16px 80px;
+            }
+
+            .hero {
+                margin-bottom: 40px;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+
+            .hero p {
+                font-size: 13px;
+            }
+
+            .search-section {
+                margin-bottom: 32px;
+            }
+
+            .tabs {
+                margin-bottom: 16px;
+            }
+
+            .tab {
+                padding: 10px 14px 11px;
+                font-size: 12px;
+            }
+
+            .filter-row {
+                gap: 16px;
+            }
+
+            .result-card {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                background: var(--white);
+                border: 0.5px solid var(--line);
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 12px;
+            }
+
+            .result-card:last-child {
+                border-bottom: 0.5px solid var(--line);
+            }
+
+            .result-card:first-child {
+                border-top: 0.5px solid var(--line);
+            }
+
+            .card-left {
+                padding-top: 0;
+            }
+
+            .card-meta {
+                gap: 24px;
+            }
+
+            .upload-zone {
+                padding: 24px 16px;
+            }
+
+            .codes-chips {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                gap: 8px;
+                padding-bottom: 4px;
+            }
+
+            .codes-chips::-webkit-scrollbar {
+                display: none;
+            }
+
+            /* OCR card groups on mobile */
+            .ocr-card-group {
+                margin-bottom: 12px;
+            }
+
+            .ocr-code-header {
+                padding: 14px 16px 10px;
+            }
+
+            .ocr-code-title {
+                font-size: 16px;
+            }
+
+            .ocr-code-loc {
+                padding: 8px 16px 4px;
+                font-size: 11px;
+            }
+
+            .ocr-result-card {
+                grid-template-columns: 1fr;
+                padding: 16px;
+                gap: 12px;
+            }
+
+            .ocr-result-card .card-warehouse {
+                margin-bottom: 2px;
+            }
+
+            .ocr-result-card .card-location {
+                font-size: 18px;
+            }
+
+            .ocr-result-card .card-meta {
+                gap: 16px;
+            }
+
+            .ocr-result-card .stock-value {
+                font-size: 20px;
+            }
+        }
+
+        /* ── Scroll-to-top button (always visible when scrolled) ── */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            color: var(--white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .scroll-top-btn.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .scroll-top-btn:hover {
+            background: #333;
+        }
+
+        .scroll-top-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top bar -->
+    <header>
+        <a class="nav-logo" href="/">Pencari Gudang</a>
+        <div class="nav-status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Netvision</span>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main>
+
+        <!-- Hero -->
+        <div class="hero">
+            <h1>Temukan lokasi<br>barang di gudang.</h1>
+            <p>Cari stok real-time dari Gudang G005 dan G00G menggunakan kode barang.</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" id="tab-type" onclick="switchTab('type')">Ketik</button>
+            <button class="tab" id="tab-scan" onclick="switchTab('scan')">Scan OCR</button>
+        </div>
+
+        <!-- Search -->
+        <div class="search-section">
+            <div id="typePanel">
+            <div class="search-row">
+                <input
+                    type="text"
+                    id="itemCode"
+                    placeholder="Masukkan kode barang"
+                    autocomplete="off"
+                    autofocus
+                >
+                <button id="searchBtn" onclick="searchItem()">Cari</button>
+            </div>
+
+            <div class="filter-row">
+                <label class="filter-label">
+                    <input type="checkbox" id="filterG005" checked onchange="toggleFilter('G005')">
+                    G005 · Axioo Cakung
+                </label>
+                <label class="filter-label">
+                    <input type="checkbox" id="filterG00G" checked onchange="toggleFilter('G00G')">
+                    G00G · Gudang Agres
+                </label>
+            </div>
+            </div>
+        </div>
+
+        <!-- OCR Panel -->
+        <div id="ocrPanel" class="ocr-panel">
+            <!-- Dropzone -->
+            <div class="upload-zone" id="uploadZone">
+                <input type="file" id="fileInput" accept="image/*">
+                <svg class="upload-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="1" y="1" width="30" height="30" rx="2" stroke="currentColor" stroke-width="0.75"/>
+                    <path d="M16 22V10M16 10L12 14M16 10L20 14" stroke="currentColor" stroke-width="0.75" stroke-linecap="round"/>
+                    <path d="M10 26H22" stroke="currentColor" stroke-width="0.75" stroke-linecap="round"/>
+                </svg>
+                <p>Seret gambar nota ke sini</p>
+                <small>atau klik untuk pilih file</small>
+            </div>
+
+            <!-- Camera + scan buttons -->
+            <div class="camera-row">
+                <button class="cam-btn" id="openCameraBtn" onclick="openCamera()">
+                    <svg class="cam-btn-icon" viewBox="0 0 16 16" fill="none">
+                        <rect x="1" y="4" width="14" height="9" rx="1.5" stroke="currentColor" stroke-width="0.7"/>
+                        <circle cx="8" cy="9" r="2.5" stroke="currentColor" stroke-width="0.7"/>
+                        <path d="M6 4L4 1H2" stroke="currentColor" stroke-width="0.7" stroke-linecap="round"/>
+                    </svg>
+                    Kamera
+                </button>
+                <button class="cam-btn" id="startScanBtn" onclick="startScan()">
+                    <svg class="cam-btn-icon" viewBox="0 0 16 16" fill="none">
+                        <path d="M2 2H5M2 2V5M2 2L5 5M14 2H11M14 2V5M14 2L11 5" stroke="currentColor" stroke-width="0.7" stroke-linecap="round"/>
+                        <rect x="5" y="5" width="6" height="6" rx="0.5" stroke="currentColor" stroke-width="0.7"/>
+                    </svg>
+                    Scan
+                </button>
+            </div>
+
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <img id="imagePreview" alt="Preview">
+            <button id="captureBtn" onclick="captureImage()">Ambil Foto</button>
+
+            <!-- OCR loading -->
+            <div class="ocr-loading" id="ocrLoading">
+                <div class="loader"></div>
+                <span>Memproses OCR…</span>
+            </div>
+
+            <!-- Raw OCR text -->
+            <div class="ocr-raw-section">
+                <label>Hasil OCR Mentah</label>
+                <textarea id="ocrRawText" readonly placeholder="Teks hasil OCR akan muncul di sini"></textarea>
+            </div>
+
+            <!-- Extracted codes chips -->
+            <div class="codes-section" id="codesSection">
+                <div class="codes-heading">Kode Terdeteksi · <span id="codesCount">0</span></div>
+                <div class="codes-chips" id="codesChips"></div>
+            </div>
+
+            <!-- OCR Results -->
+            <div class="ocr-results" id="ocrResults"></div>
+        </div>
+
+        <!-- Results -->
+        <div id="results"></div>
+
+    </main>
+
+    <!-- Scroll-to-top button -->
+    <button class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top">
+        <svg viewBox="0 0 18 18" fill="none">
+            <path d="M9 14V4M9 4L5 8M9 4L13 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
+
+    <script>
+        let searchHistory = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+        const filters = { G005: true, G00G: true };
+
+        // Enter key
+        document.getElementById('itemCode').addEventListener('keypress', e => {
+            if (e.key === 'Enter') searchItem();
+        });
+
+        function toggleFilter(wh) {
+            filters[wh] = !filters[wh];
+        }
+
+        async function searchItem() {
+            const code = document.getElementById('itemCode').value.trim().toUpperCase();
+            const btn  = document.getElementById('searchBtn');
+
+            if (!code) return;
+
+            btn.disabled = true;
+            btn.textContent = 'Mencari…';
+
+            showLoading(code);
+
+            try {
+                const res  = await fetch(`/api/search?code=${encodeURIComponent(code)}`);
+                const data = await res.json();
+
+                displayResults(data);
+
+                if (data.totalFound > 0) {
+                    searchHistory = searchHistory.filter(h => h.code !== code);
+                    searchHistory.unshift({ code, count: data.totalFound, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+                    searchHistory = searchHistory.slice(0, 5);
+                    localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+                }
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Cari';
+            }
+        }
+
+        function showLoading(code) {
+            document.getElementById('results').innerHTML = `
+                <div class="state-loading">
+                    <div class="loader"></div>
+                    <span>Mencari <strong>${code}</strong>…</span>
+                </div>
+            `;
+        }
+
+        function showError(msg) {
+            document.getElementById('results').innerHTML = `
+                <div class="state-empty">
+                    <p>Terjadi kesalahan koneksi.</p>
+                    <small>${msg}</small>
+                </div>
+            `;
+        }
+
+        function displayResults(data) {
+            const container = document.getElementById('results');
+
+            if (data.totalFound === 0) {
+                container.innerHTML = `
+                    <div class="state-empty">
+                        <p><strong>${data.itemCode}</strong> tidak ditemukan di gudang manapun.</p>
+                        <small>Pastikan kode barang sudah benar.</small>
+                    </div>
+                    ${renderHistory()}
+                `;
+                return;
+            }
+
+            const filtered = data.results.filter(r => filters[r.warehouse]);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="state-empty">
+                        <p>Tidak ada gudang yang dipilih.</p>
+                        <small>Aktifkan filter G005 atau G00G untuk melihat hasil.</small>
+                    </div>
+                    ${renderHistory()}
+                `;
+                return;
+            }
+
+            const cards = filtered.map((r, i) => `
+                <div class="result-card" style="animation-delay:${i * 0.05}s">
+                    <div class="card-left">
+                        <div class="card-warehouse">${r.warehouse}</div>
+                        <div class="card-location">${r.binLocation}</div>
+                    </div>
+                    <div class="card-right">
+                        <div class="card-name">${r.itemName}</div>
+                        <div class="card-meta">
+                            <div class="meta-item">
+                                <div class="meta-label">Kode</div>
+                                <div class="meta-value">${r.itemCode}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Unit</div>
+                                <div class="meta-value">${r.unit}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Stok</div>
+                                <div class="meta-value stock-value">${r.stock.toLocaleString('id-ID')}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="results-meta">
+                    <strong>${filtered.length}</strong> lokasi ditemukan untuk <strong>${data.itemCode}</strong>
+                </div>
+                ${cards}
+                ${renderHistory()}
+            `;
+        }
+
+        function renderHistory() {
+            if (searchHistory.length === 0) return '';
+            const items = searchHistory.map(h => `
+                <div class="history-item" onclick="useHistory('${h.code}')">
+                    <span class="history-code">${h.code}</span>
+                    <span class="history-meta">${h.count} lokasi · ${h.time}</span>
+                </div>
+            `).join('');
+            return `
+                <div class="history-section">
+                    <div class="history-heading">Riwayat Pencarian</div>
+                    <div class="history-list">${items}</div>
+                </div>
+            `;
+        }
+
+        function useHistory(code) {
+            document.getElementById('itemCode').value = code;
+            switchTab('type');
+            searchItem();
+        }
+
+        // ── Tab switching ──
+        function switchTab(tab) {
+            document.getElementById('tab-type').classList.toggle('active', tab === 'type');
+            document.getElementById('tab-scan').classList.toggle('active', tab === 'scan');
+            document.getElementById('typePanel').classList.toggle('hidden', tab !== 'type');
+            document.getElementById('ocrPanel').classList.toggle('active', tab === 'scan');
+            document.getElementById('results').style.display = tab === 'scan' ? 'none' : 'block';
+        }
+
+        // ── OCR helpers ──
+        let currentStream = null;
+
+        function fileToDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function processImage(dataUrl) {
+            document.getElementById('ocrLoading').classList.add('active');
+            document.getElementById('imagePreview').src = dataUrl;
+            document.getElementById('imagePreview').classList.add('active');
+            document.getElementById('ocrRawText').classList.remove('active');
+            document.getElementById('codesSection').classList.remove('active');
+            document.getElementById('ocrResults').innerHTML = '';
+
+            try {
+                const text = await puter.ai.img2txt(dataUrl);
+                const raw = (text || '').trim();
+
+                document.getElementById('ocrRawText').value = raw;
+                document.getElementById('ocrRawText').classList.add('active');
+
+                const codes = extractCodes(raw);
+                document.getElementById('codesCount').textContent = codes.length;
+
+                renderChips(codes);
+
+                if (codes.length > 0) {
+                    await searchOcrCodes(codes);
+                }
+            } catch (err) {
+                console.error('OCR error:', err);
+                document.getElementById('ocrRawText').value = 'Gagal memproses gambar: ' + err.message;
+                document.getElementById('ocrRawText').classList.add('active');
+            } finally {
+                document.getElementById('ocrLoading').classList.remove('active');
+            }
+        }
+
+        function extractCodes(text) {
+            // Pattern: 2+ uppercase letters followed by 3+ uppercase/alphanumeric/hyphen chars
+            const matches = text.match(/\b([A-Z]{2,}[A-Z0-9\-]{3,})\b/g);
+            if (!matches) return [];
+            // Deduplicate and uppercase
+            return [...new Set(matches.map(m => m.toUpperCase()))];
+        }
+
+        function renderChips(codes) {
+            const section = document.getElementById('codesSection');
+            const container = document.getElementById('codesChips');
+
+            if (codes.length === 0) {
+                section.classList.remove('active');
+                return;
+            }
+
+            section.classList.add('active');
+            container.innerHTML = codes.map(code => `
+                <span class="code-chip" id="chip-${code}">${code}</span>
+            `).join('');
+        }
+
+        async function searchOcrCodes(codes) {
+            document.getElementById('ocrLoading').classList.add('active');
+
+            try {
+                const res = await fetch('/api/ocr-search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ codes })
+                });
+                const data = await res.json();
+
+                renderOcrResults(data.results || []);
+            } catch (err) {
+                console.error('OCR search error:', err);
+            } finally {
+                document.getElementById('ocrLoading').classList.remove('active');
+            }
+        }
+
+        function renderOcrResults(results) {
+            const container = document.getElementById('ocrResults');
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="state-empty">
+                        <p>Tidak ada kode yang bisa diproses.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const groups = results
+                .filter(r => r.found)
+                .map(r => {
+                const badgeClass = r.found ? 'found' : 'missing';
+                const badgeText  = r.found ? '✓ Ditemukan' : 'Tidak ditemukan';
+                const locText    = r.found
+                    ? `${r.matches.length} lokasi`
+                    : 'Tidak ada stok di gudang manapun';
+
+                const cards = r.matches.map(m => `
+                    <div class="ocr-result-card">
+                        <div class="card-left">
+                            <div class="card-warehouse">${m.source}</div>
+                            <div class="card-location">${m.binLocation}</div>
+                        </div>
+                        <div class="card-right">
+                            <div class="card-name">${m.itemName}</div>
+                            <div class="card-meta">
+                                <div class="meta-item">
+                                    <div class="meta-label">Unit</div>
+                                    <div class="meta-value">${m.unit}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Stok</div>
+                                    <div class="meta-value stock-value">${m.stock.toLocaleString('id-ID')}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="ocr-card-group">
+                        <div class="ocr-code-header">
+                            <div class="ocr-code-title">${r.code}</div>
+                            <div class="ocr-code-badge ${badgeClass}">${badgeText}</div>
+                        </div>
+                        ${r.found
+                            ? `<div class="ocr-code-loc">${locText}</div>${cards}`
+                            : `<div class="ocr-code-loc">${locText}</div>`
+                        }
+                    </div>
+                `;
+            });
+
+            container.innerHTML = groups.join('');
+        }
+
+        // ── File upload handlers ──
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', e => {
+            e.preventDefault();
+            uploadZone.classList.add('drag-over');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('drag-over');
+        });
+
+        uploadZone.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                doFile(file);
+            }
+        });
+
+        fileInput.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (file) doFile(file);
+        });
+
+        function doFile(file) {
+            closeCamera();
+            fileToDataURL(file).then(processImage);
+        }
+
+        // ── Camera ──
+        async function openCamera() {
+            try {
+                currentStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+                const video = document.getElementById('cameraVideo');
+                video.srcObject = currentStream;
+                video.classList.add('active');
+                document.getElementById('captureBtn').classList.add('active');
+                document.getElementById('openCameraBtn').disabled = true;
+                document.getElementById('imagePreview').classList.remove('active');
+            } catch (err) {
+                console.error('Camera error:', err);
+                alert('Tidak bisa akses kamera: ' + err.message);
+            }
+        }
+
+        function captureImage() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            closeCamera();
+            processImage(canvas.toDataURL('image/jpeg'));
+        }
+
+        function closeCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(t => t.stop());
+                currentStream = null;
+            }
+            document.getElementById('cameraVideo').classList.remove('active');
+            document.getElementById('cameraVideo').srcObject = null;
+            document.getElementById('captureBtn').classList.remove('active');
+            document.getElementById('openCameraBtn').disabled = false;
+        }
+
+        async function startScan() {
+            if (!currentStream) {
+                await openCamera();
+            }
+            setTimeout(captureImage, 500);
+        }
+
+        // Render initial history if exists
+        if (searchHistory.length > 0) {
+            document.getElementById('results').innerHTML = renderHistory();
+        }
+
+        // ── Scroll-to-top button ──
+        const scrollBtn = document.getElementById('scrollTopBtn');
+        window.addEventListener('scroll', () => {
+            scrollBtn.classList.toggle('visible', window.scrollY > 200);
+        });
+    </script>
+</body>
+</html>

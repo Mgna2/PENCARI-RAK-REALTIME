@@ -1,0 +1,362 @@
+/* ── Tabs ── */
+.tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border-bottom: 0.5px solid var(--line);
+}
+
+.tab {
+    padding: 10px 20px 11px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-faint);
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    letter-spacing: 0.02em;
+    margin-bottom: -0.5px;
+}
+
+.tab:hover { color: var(--text-muted); }
+
+.tab.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent);
+}
+
+/* ── OCR panel ── */
+#ocrPanel { display: none; }
+#ocrPanel.active { display: block; }
+
+#typePanel { display: block; }
+#typePanel.hidden { display: none; }
+
+/* ── Upload dropzone ── */
+.upload-zone {
+    border: 0.5px dashed var(--line);
+    background: var(--off-white);
+    padding: 36px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 16px;
+}
+
+.upload-zone:hover,
+.upload-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--surface);
+}
+
+.upload-zone input[type="file"] {
+    display: none;
+}
+
+.upload-icon {
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 12px;
+    opacity: 0.4;
+}
+
+.upload-zone p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.upload-zone small {
+    font-size: 11px;
+    color: var(--text-faint);
+}
+
+/* ── Camera controls ── */
+.camera-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+#cameraVideo {
+    width: 100%;
+    max-height: 280px;
+    background: #000;
+    display: none;
+    margin-bottom: 12px;
+}
+
+#cameraVideo.active { display: block; }
+
+#captureBtn {
+    display: none;
+    width: 100%;
+    padding: 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-primary);
+    background: var(--surface);
+    border: 0.5px solid var(--line);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+#captureBtn.active { display: block; }
+#captureBtn:hover { background: var(--line-light); }
+
+.cam-btn {
+    flex: 1;
+    padding: 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-primary);
+    background: var(--surface);
+    border: 0.5px solid var(--line);
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cam-btn:hover { background: var(--line-light); }
+.cam-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.cam-btn-icon {
+    width: 14px;
+    height: 14px;
+    opacity: 0.6;
+}
+
+/* ── Image preview ── */
+#imagePreview {
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    display: none;
+    margin-bottom: 12px;
+    background: var(--surface);
+}
+
+#imagePreview.active { display: block; }
+
+/* ── OCR raw textarea ── */
+.ocr-raw-section {
+    margin-bottom: 16px;
+}
+
+.ocr-raw-section label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+}
+
+#ocrRawText {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--off-white);
+    border: 0.5px solid var(--line-light);
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+    display: none;
+}
+
+#ocrRawText.active { display: block; }
+
+/* ── OCR loading ── */
+.ocr-loading {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.ocr-loading.active { display: flex; }
+
+/* ── Extracted codes chips ── */
+.codes-section {
+    margin-bottom: 24px;
+    display: none;
+}
+
+.codes-section.active { display: block; }
+
+.codes-heading {
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 10px;
+}
+
+.codes-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.code-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 12px;
+    background: var(--accent);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    border-radius: 2px;
+}
+
+.code-chip .chip-remove {
+    width: 12px;
+    height: 12px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1;
+    transition: color 0.15s;
+}
+
+.code-chip .chip-remove:hover { color: #fff; }
+
+.code-chip.not-found {
+    background: var(--text-faint);
+}
+
+/* ── OCR Card Group ── */
+.ocr-card-group {
+    background: var(--white);
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    padding: 0;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.ocr-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 14px;
+    border-bottom: 0.5px solid var(--line-light);
+}
+
+.ocr-code-title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text-primary);
+    letter-spacing: 0.02em;
+}
+
+.ocr-code-badge {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+}
+
+.ocr-code-badge.found {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.ocr-code-badge.missing {
+    background: var(--off-white);
+    color: var(--text-faint);
+}
+
+.ocr-code-loc {
+    font-size: 12px;
+    color: var(--text-faint);
+    padding: 10px 20px 4px;
+    border-bottom: 0.5px solid var(--line-light);
+}
+
+/* ── OCR Result Card (inside group) ── */
+.ocr-result-card {
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0 24px;
+    align-items: start;
+    border-bottom: 0.5px solid var(--line-light);
+    animation: fadein 0.3s ease both;
+}
+
+.ocr-result-card:last-child {
+    border-bottom: none;
+}
+
+.ocr-result-card .card-left { padding-top: 2px; }
+.ocr-result-card .card-warehouse {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+.ocr-result-card .card-location {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+.ocr-result-card .card-right { }
+.ocr-result-card .card-name {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 400;
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+.ocr-result-card .card-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+.ocr-result-card .meta-item { }
+.ocr-result-card .meta-label {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 2px;
+}
+.ocr-result-card .meta-value {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+.ocr-result-card .stock-value {
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
